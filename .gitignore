@@ -155,3 +155,25 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Python (load tests)
+.venv/
+__pycache__/
+
+# Secrets and credentials
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa*
+id_ed25519*
+secrets.*
+credentials.*
+*.kubeconfig
+kubeconfig
+.aws/
+
+# OS / editor
+.DS_Store
+.idea/

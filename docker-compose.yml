@@ -1,0 +1,70 @@
+name: shopping
+
+x-redis-env: &redis-env
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+
+services:
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  product-catalog:
+    build: ./services/product-catalog
+    environment:
+      <<: *redis-env
+      PORT: "3001"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  cart:
+    build: ./services/cart
+    environment:
+      <<: *redis-env
+      PORT: "3002"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  order:
+    build: ./services/order
+    environment:
+      <<: *redis-env
+      PORT: "3003"
+      CART_URL: http://cart:3002
+      PRODUCT_CATALOG_URL: http://product-catalog:3001
+    depends_on:
+      redis:
+        condition: service_healthy
+      cart:
+        condition: service_healthy
+      product-catalog:
+        condition: service_healthy
+
+  frontend:
+    build: ./services/frontend
+    environment:
+      PORT: "3000"
+      PRODUCT_CATALOG_URL: http://product-catalog:3001
+      CART_URL: http://cart:3002
+      ORDER_URL: http://order:3003
+    ports:
+      # Bound to localhost only; drop "127.0.0.1:" to expose it on your network.
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      product-catalog:
+        condition: service_healthy
+      cart:
+        condition: service_healthy
+      order:
+        condition: service_healthy
+
+volumes:
+  redis-data:
